@@ -451,19 +451,11 @@
                     const marriageBlock = document.getElementById('marriageBlock');
                     if (data.spouse) {
                         document.querySelector('.marriage-names').innerText = `${data.role} & ${data.spouse}`;
-                        let formattedDate = data.marriageDate;
-                        if (formattedDate) {
-                            const d = new Date(formattedDate);
-                            if (!isNaN(d)) formattedDate = d.toLocaleDateString('ru-RU');
-                        }
+                        document.querySelector('.marriage-days').innerText = data.marriageDate ? `В браке с ${data.marriageDate}` : 'Узы вечности';
                         const spouseAvaEl = document.getElementById('marriageSpouseAvatar');
-if (spouseAvaEl) {
-    spouseAvaEl.src = (data.spouseAvatar && data.spouseAvatar !== 'default')
-        ? data.spouseAvatar
-        : 'https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg';
-}
-document.querySelector('.marriage-days').innerText = data.marriageDate ? `В браке с ${data.marriageDate}` : 'Узы вечности';
-                        
+                        if (spouseAvaEl) {
+                            spouseAvaEl.src = (data.spouseAvatar && data.spouseAvatar !== 'default') ? data.spouseAvatar : DEFAULT_AVATAR;
+                        }
                         marriageBlock.style.display = 'flex';
                     } else {
                         marriageBlock.style.display = 'none';
