@@ -292,7 +292,6 @@
         </div>
         <div class="events-content" id="eventsList"></div>
 
-        </div>
     </div>
 
     <!-- НАВИГАЦИЯ -->
@@ -368,6 +367,9 @@
 
         const tgUser = tg.initDataUnsafe?.user;
         const userId = tgUser ? tgUser.id : 8045389299; 
+        const DEFAULT_AVATAR = 'https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg';
+        const DEFAULT_COVER = 'https://i.postimg.cc/qRWsLPmL/373c414d8597a7676388137079bd3f0e.jpg';
+        
 
         // =========================================
         // СВЯЗЬ С БАЗОЙ
@@ -420,12 +422,6 @@
                     document.querySelector('.user-uid').innerText = `UID: ${data.uid} | В чате с ${data.joinDate || 'Неизвестно'}`;
                     
 
-                    let formattedJoinDate = data.joinDate;
-                    if (formattedJoinDate) {
-                        const d = new Date(formattedJoinDate);
-                        if (!isNaN(d)) formattedJoinDate = d.toLocaleDateString('ru-RU');
-                    }
-                    document.querySelector('.user-uid').innerText = `UID: ${data.uid} | В чате с ${formattedJoinDate || 'Неизвестно'}`;
                     document.querySelector('.tag.status').innerText = data.chatStatus || 'Участник';
                     document.querySelector('.user-quote').innerText = `"${data.quote}"`;
 
