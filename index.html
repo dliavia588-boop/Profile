@@ -9,6 +9,34 @@
         :root { --bg-main: #0a0a0c; --bg-panel: #15050b; --accent-red: #8b0000; --text-main: #ffffff; --text-muted: #a0a0a0; }
         body { margin: 0; padding: 0; background-color: var(--bg-main); color: var(--text-main); font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 
+        /* ЭКРАН ЗАГРУЗКИ */
+        .splash-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: radial-gradient(circle at top, #1d0710 0%, #0a0a0c 70%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 30px; text-align: center;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+        .splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .splash-title { font-size: 20px; font-weight: bold; letter-spacing: 4px; text-transform: uppercase; color: #fff; margin-bottom: 18px; text-shadow: 0 0 15px rgba(139, 0, 0, 0.8); }
+        .splash-bar { width: 210px; height: 4px; background: #1e0b13; border-radius: 999px; overflow: hidden; border: 1px solid #3a1c28; margin-bottom: 14px; }
+        .splash-bar-fill { width: 45%; height: 100%; background: linear-gradient(90deg, transparent, #8b0000, #ff4d4d); border-radius: 999px; animation: splashSlide 1.3s infinite ease-in-out; }
+        @keyframes splashSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(240%); } }
+        .splash-caption { font-size: 13px; color: var(--text-muted); font-style: italic; min-height: 18px; }
+
+        /* БАННЕР ПРОСМОТРА ЧУЖОГО ПРОФИЛЯ */
+        .viewing-banner {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(21, 5, 11, 0.94); border-bottom: 1px solid var(--accent-red);
+            backdrop-filter: blur(8px); padding: 10px 16px;
+            display: none; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .viewing-banner-text { font-size: 12px; color: #ddd; }
+        .viewing-banner-btn {
+            background: var(--accent-red); color: #fff; border: none; border-radius: 8px;
+            padding: 7px 12px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap;
+        }
+
         /* ШАПКА */
         .header { position: relative; width: 100%; height: 160px; }
         .cover-img { width: 100%; height: 100%; object-fit: cover; mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%); -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%); }
@@ -25,44 +53,87 @@
         .user-quote { margin: 10px 0; font-style: italic; color: var(--text-muted); border-left: 3px solid var(--accent-red); padding-left: 10px; font-size: 14px; }
 
         /* БРАК */
-        .marriage-container { background-color: var(--bg-panel); border: 1px solid #3a1c28; border-radius: 16px; margin: 25px 20px 0 20px; padding: 15px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .marriage-container { background-color: var(--bg-panel); border: 1px solid #3a1c28; border-radius: 16px; margin: 25px 20px 0 20px; padding: 15px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); cursor: pointer; }
         .marriage-avatars { display: flex; align-items: center; gap: 15px; margin-bottom: 8px; }
-        .m-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-red); }
+        .m-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-red); background: #222; }
         .m-heart { font-size: 24px; animation: heartPulse 1.5s infinite; filter: drop-shadow(0 0 5px rgba(139, 0, 0, 0.8)); }
         @keyframes heartPulse { 0% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.25); } 60% { transform: scale(1); } }
         .marriage-names { font-size: 14px; font-weight: bold; color: var(--text-main); margin-bottom: 3px; }
         .marriage-days { font-size: 12px; color: var(--text-muted); font-style: italic; }
 
-        /* ВИТРИНА КАРТ */
-        .showcase-container { margin-top: 30px; padding: 20px 0; text-align: center; overflow: hidden; }
+        /* КРУТЯЩИЙСЯ БАРАБАН НАСЛЕДНИКОВ (ДЕТИ) */
+        .family-section { margin-top: 28px; }
         .section-title { font-size: 18px; font-weight: bold; margin: 0 0 15px 20px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-red); text-align: left; }
+        .children-wheel {
+            display: flex; overflow-x: auto; gap: 14px; padding: 14px calc(50% - 45px) 18px calc(50% - 45px);
+            scroll-snap-type: x mandatory; align-items: center;
+            mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+        }
+        .children-wheel::-webkit-scrollbar { display: none; }
+        .child-wheel-item {
+            min-width: 82px; max-width: 82px; scroll-snap-align: center; flex-shrink: 0;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            cursor: pointer; transition: transform 0.28s ease, opacity 0.28s ease;
+            transform: scale(0.84) translateY(6px); opacity: 0.65;
+        }
+        .child-wheel-item.active-center {
+            transform: scale(1.08) translateY(-4px); opacity: 1;
+        }
+        .child-avatar-ring {
+            width: 64px; height: 64px; border-radius: 50%; padding: 2px;
+            background: linear-gradient(135deg, var(--accent-red), #3a1c28);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.5); margin-bottom: 7px;
+        }
+        .child-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+        .child-role-badge {
+            font-size: 11px; font-weight: 700; color: var(--text-main);
+            background: var(--bg-panel); border: 1px solid #3a1c28; border-radius: 8px;
+            padding: 3px 7px; max-width: 82px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        /* ИНТРИЖКИ (ЛЮБОВНИКИ С 💋) */
+        .lovers-row { display: flex; overflow-x: auto; gap: 16px; padding: 4px 20px 16px 20px; scroll-snap-type: x mandatory; }
+        .lovers-row::-webkit-scrollbar { display: none; }
+        .lover-card {
+            min-width: 82px; max-width: 82px; scroll-snap-align: start; flex-shrink: 0;
+            display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer;
+        }
+        .lover-avatar-wrap { position: relative; width: 64px; height: 64px; margin-bottom: 7px; }
+        .lover-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-red); box-shadow: 0 4px 12px rgba(139,0,0,0.4); }
+        .lover-kiss {
+            position: absolute; right: -4px; bottom: -4px; font-size: 20px;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.9)); transform: rotate(-12deg);
+        }
+        .lover-name { font-size: 11px; font-weight: 600; color: var(--text-main); max-width: 82px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* ВИТРИНА КАРТ */
+        .showcase-container { margin-top: 22px; padding: 20px 0; text-align: center; overflow: hidden; }
         .showcase-title-center { text-align: center; margin: 0 0 25px 0; }
         .cards-stack { position: relative; height: 220px; width: 100%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .card { position: absolute; width: 120px; height: 180px; border-radius: 10px; object-fit: cover; border: 2px solid #2a2a2a; box-shadow: 0 10px 20px rgba(0,0,0,0.5); transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1); transform-origin: bottom center; }
         .card-1 { z-index: 1; transform: translateX(-60px) scale(0.85) rotate(-10deg); filter: brightness(0.5); }
         .card-2 { z-index: 2; transform: translateX(-30px) scale(0.9) rotate(-5deg); filter: brightness(0.7); }
-        .card-3 { z-index: 5; transform: translateX(0) scale(1) rotate(0deg); border-color: var(--accent-red); } 
+        .card-3 { z-index: 5; transform: translateX(0) scale(1) rotate(0deg); border-color: var(--accent-red); }
         .card-4 { z-index: 2; transform: translateX(30px) scale(0.9) rotate(5deg); filter: brightness(0.7); }
         .card-5 { z-index: 1; transform: translateX(60px) scale(0.85) rotate(10deg); filter: brightness(0.5); }
-        .cards-stack.fan-out .card-1 { transform: translateX(-110px) translateY(10px) scale(0.9) rotate(-25deg); filter: brightness(0.9); z-index: 5;}
-        .cards-stack.fan-out .card-2 { transform: translateX(-55px) translateY(-10px) scale(0.95) rotate(-12deg); filter: brightness(1); z-index: 5;}
-        .cards-stack.fan-out .card-3 { transform: translateX(0) translateY(-20px) scale(1.05) rotate(0deg); filter: brightness(1); z-index: 5;}
-        .cards-stack.fan-out .card-4 { transform: translateX(55px) translateY(-10px) scale(0.95) rotate(12deg); filter: brightness(1); z-index: 5;}
-        .cards-stack.fan-out .card-5 { transform: translateX(110px) translateY(10px) scale(0.9) rotate(25deg); filter: brightness(0.9); z-index: 5;}
+        .cards-stack.fan-out .card-1 { transform: translateX(-110px) translateY(10px) scale(0.9) rotate(-25deg); filter: brightness(0.9); z-index: 5; }
+        .cards-stack.fan-out .card-2 { transform: translateX(-55px) translateY(-10px) scale(0.95) rotate(-12deg); filter: brightness(1); z-index: 5; }
+        .cards-stack.fan-out .card-3 { transform: translateX(0) translateY(-20px) scale(1.05) rotate(0deg); filter: brightness(1); z-index: 5; }
+        .cards-stack.fan-out .card-4 { transform: translateX(55px) translateY(-10px) scale(0.95) rotate(12deg); filter: brightness(1); z-index: 5; }
+        .cards-stack.fan-out .card-5 { transform: translateX(110px) translateY(10px) scale(0.9) rotate(25deg); filter: brightness(0.9); z-index: 5; }
 
         /* КАРУСЕЛИ */
         .carousel-wrapper { margin-top: 30px; }
         .carousel { display: flex; overflow-x: auto; gap: 15px; padding: 0 20px 20px 20px; scroll-snap-type: x mandatory; }
-        .carousel::-webkit-scrollbar { display: none; } 
+        .carousel::-webkit-scrollbar { display: none; }
         .achiev-card { min-width: 85px; display: flex; flex-direction: column; align-items: center; scroll-snap-align: start; flex-shrink: 0; cursor: pointer; }
         .achiev-icon-wrapper { width: 70px; height: 70px; border-radius: 16px; background-color: var(--bg-panel); border: 1px solid #3a1c28; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: transform 0.2s; }
         .achiev-card:active .achiev-icon-wrapper { transform: scale(0.95); }
         .achiev-img { width: 40px; height: 40px; object-fit: contain; }
         .achiev-name { font-size: 11px; color: var(--text-main); text-align: center; line-height: 1.2; font-weight: 600; }
-        .achiev-card.locked .achiev-icon-wrapper { filter: grayscale(100%); opacity: 0.4; border-color: #222; }
-        .achiev-card.locked .achiev-name { color: #555; }
 
-        .gift-card { min-width: 140px; max-width: 140px; background-color: var(--bg-panel); border: 1px solid #3a1c28; border-radius: 12px; padding: 15px; scroll-snap-align: start; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .gift-card { min-width: 140px; max-width: 140px; background-color: var(--bg-panel); border: 1px solid #3a1c28; border-radius: 12px; padding: 15px; scroll-snap-align: start; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
         .gift-img { width: 60px; height: 60px; object-fit: contain; margin-bottom: 12px; }
         .gift-from { font-size: 12px; color: var(--accent-red); font-weight: bold; margin-bottom: 6px; }
         .gift-msg { font-size: 11px; color: var(--text-muted); font-style: italic; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -70,36 +141,48 @@
         /* МЕНЮ */
         .menu-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
         .menu-overlay.active { opacity: 1; pointer-events: auto; }
-        .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--bg-panel); border-top: 1px solid var(--accent-red); border-radius: 20px 20px 0 0; padding: 15px 20px 30px 20px; z-index: 101; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 -5px 20px rgba(0,0,0,0.8); }
+        .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--bg-panel); border-top: 1px solid var(--accent-red); border-radius: 20px 20px 0 0; padding: 15px 20px 30px 20px; z-index: 101; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 -5px 20px rgba(0,0,0,0.8); max-height: 82vh; overflow-y: auto; }
         .bottom-sheet.active { transform: translateY(0); }
-        .sheet-drag-line { width: 40px; height: 4px; background-color: #3a1c28; border-radius: 2px; margin: 0 auto 20px auto; }
+        .sheet-drag-line { width: 40px; height: 4px; background-color: #3a1c28; border-radius: 2px; margin: 0 auto 14px auto; }
         .menu-list { list-style: none; padding: 0; margin: 0; }
-        .menu-item { padding: 15px 10px; border-bottom: 1px solid #2a111b; font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: background 0.2s; }
+        .menu-item { padding: 13px 10px; border-bottom: 1px solid #2a111b; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: background 0.2s; }
         .menu-item:last-child { border-bottom: none; }
-        .menu-item:active { background-color: #2a111b; border-radius: 8px;}
+        .menu-item:active { background-color: #2a111b; border-radius: 8px; }
 
         /* ФУЛЛСКРИН МОДАЛКИ */
         .fullscreen-modal { position: fixed; top: 100%; left: 0; right: 0; bottom: 0; background-color: var(--bg-main); z-index: 200; transition: top 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); display: flex; flex-direction: column; overflow: hidden; }
-        .fullscreen-modal.active { top: 0; } 
-        .modal-header { padding: 20px; background-color: var(--bg-panel); border-bottom: 1px solid var(--accent-red); display: flex; align-items: center; justify-content: space-between; }
+        .fullscreen-modal.active { top: 0; }
+        .modal-header { padding: 20px; background-color: var(--bg-panel); border-bottom: 1px solid var(--accent-red); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
         .modal-title-wrapper h2 { margin: 0; font-size: 20px; color: var(--text-main); }
         .modal-balance { font-size: 14px; color: #ffd700; font-weight: bold; margin-top: 5px; }
         .modal-close { font-size: 28px; color: var(--text-muted); cursor: pointer; padding: 0 10px; }
-        
-        .shop-tabs { display: flex; gap: 6px; padding: 15px 15px 0; background: var(--bg-main); overflow-x: auto; flex-shrink: 0; }
-.shop-tabs::-webkit-scrollbar { display: none; }
-.shop-tab { flex: 1; padding: 9px 6px; background: var(--bg-panel); border: 1px solid #3a1c28; color: var(--text-muted); border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; white-space: nowrap; }
-.shop-tab.active { background: var(--accent-red); color: white; border-color: var(--accent-red); }
-.theme-preview { width: 56px; height: 56px; border-radius: 50%; margin: 7px 0 15px; border: 3px solid #fff; box-shadow: 0 0 12px rgba(0,0,0,0.6); }
-.title-preview { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--accent-red); background: var(--bg-main); font-size: 12px; font-weight: bold; margin: 18px 0 22px; }
-.buy-btn.owned { background-color: #2a2a2a; color: #888; cursor: default; }
 
-.shop-grid { padding: 20px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding-bottom: 40px; flex: 1; min-height: 0; }
+        .shop-tabs { display: flex; gap: 6px; padding: 15px 15px 0; background: var(--bg-main); overflow-x: auto; flex-shrink: 0; }
+        .shop-tabs::-webkit-scrollbar { display: none; }
+        .shop-tab { flex: 1; padding: 9px 6px; background: var(--bg-panel); border: 1px solid #3a1c28; color: var(--text-muted); border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; white-space: nowrap; }
+        .shop-tab.active { background: var(--accent-red); color: white; border-color: var(--accent-red); }
+        .theme-preview { width: 56px; height: 56px; border-radius: 50%; margin: 7px 0 15px; border: 3px solid #fff; box-shadow: 0 0 12px rgba(0,0,0,0.6); }
+        .title-preview { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--accent-red); background: var(--bg-main); font-size: 12px; font-weight: bold; margin: 18px 0 22px; }
+        .buy-btn.owned { background-color: #2a2a2a; color: #888; cursor: default; }
+
+        .shop-grid { padding: 20px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding-bottom: 40px; flex: 1; min-height: 0; }
         .shop-item { background-color: var(--bg-panel); border: 1px solid #3a1c28; border-radius: 12px; padding: 15px; display: flex; flex-direction: column; align-items: center; text-align: center; }
         .shop-item img { width: 70px; height: 70px; object-fit: contain; margin-bottom: 10px; border-radius: 8px; }
         .shop-item h3 { font-size: 14px; margin: 0 0 5px 0; color: var(--text-main); }
         .shop-item p { font-size: 11px; color: var(--text-muted); flex-grow: 1; margin: 0 0 12px 0; }
         .buy-btn { background-color: var(--accent-red); color: white; border: none; padding: 8px 0; width: 100%; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; }
+
+        /* СПИСОК УЧАСТНИКОВ */
+        .members-search-wrap { padding: 14px 20px 0 20px; flex-shrink: 0; }
+        .members-search { width: 100%; background: var(--bg-panel); color: var(--text-main); border: 1px solid #3a1c28; border-radius: 10px; padding: 11px 14px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
+        .members-search:focus { outline: none; border-color: var(--accent-red); }
+        .members-list { padding: 16px 20px 40px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+        .member-row { background: var(--bg-panel); border: 1px solid #3a1c28; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .member-row:active { border-color: var(--accent-red); }
+        .member-row img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-red); flex-shrink: 0; }
+        .member-row-info { flex: 1; min-width: 0; }
+        .member-row-role { font-size: 15px; font-weight: bold; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .member-row-user { font-size: 12px; color: var(--text-muted); }
 
         /* ПОПАП ОТПРАВКИ ПОДАРКА */
         .gift-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 300; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
@@ -117,23 +200,23 @@
         .btn-send { background-color: var(--accent-red); color: white; }
 
         /* НАВИГАЦИЯ & ДОСТИЖЕНИЯ */
-        .nav-list { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; padding-bottom: 40px; }
+        .nav-list { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; padding-bottom: 40px; flex: 1; min-height: 0; }
         .chat-btn { background: linear-gradient(135deg, #2a0a18 0%, #15050b 100%); border: 1px solid var(--accent-red); border-radius: 12px; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-        .chat-name { font-size: 16px; font-weight: bold; margin: 0; color: var(--text-main); }
+        .chat-name { font-size: 16px; font-weight: bold; margin: 0 0 4px 0; color: var(--text-main); }
         .chat-desc { font-size: 12px; color: var(--text-muted); margin: 0; }
         .chat-btn.locked { background: #111; border-color: #333; filter: grayscale(100%); cursor: not-allowed; }
         .chat-btn.locked .chat-name { color: #888; }
-        
-        .achiev-grid { padding: 20px; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding-bottom: 40px; }
+
+        .achiev-grid { padding: 20px; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding-bottom: 40px; flex: 1; min-height: 0; }
         .achiev-grid-item { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
         .achiev-grid-item .icon-wrapper { width: 100%; aspect-ratio: 1/1; max-height: 80px; border-radius: 16px; background-color: var(--bg-panel); border: 1px solid #3a1c28; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
         .achiev-grid-item img { width: 50%; height: 50%; object-fit: contain; }
-        .achiev-grid-item h3 { font-size: 11px; margin: 0; color: var(--text-main); line-height: 1.2;}
+        .achiev-grid-item h3 { font-size: 11px; margin: 0; color: var(--text-main); line-height: 1.2; }
         .achiev-grid-item.locked .icon-wrapper { filter: grayscale(100%); opacity: 0.4; border-color: #222; }
         .achiev-grid-item.locked h3 { color: #555; }
 
         /* НАСТРОЙКИ */
-        .settings-content { padding: 20px; overflow-y: auto; padding-bottom: 40px; }
+        .settings-content { padding: 20px; overflow-y: auto; padding-bottom: 40px; flex: 1; min-height: 0; }
         .settings-group { margin-bottom: 20px; background: var(--bg-panel); padding: 15px; border-radius: 12px; border: 1px solid #3a1c28; }
         .settings-group h3 { margin-top: 0; margin-bottom: 15px; font-size: 16px; color: var(--accent-red); border-bottom: 1px solid #3a1c28; padding-bottom: 5px; }
         .settings-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
@@ -141,21 +224,33 @@
         .settings-input:focus, .settings-select:focus { outline: none; border-color: var(--accent-red); }
         .settings-save-btn { background: var(--accent-red); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
 
-        /* НОВЫЙ ДИЗАЙН СОБЫТИЙ (ВЕРТИКАЛЬНЫЙ) */
-        .events-content { padding: 20px; overflow-y: auto; padding-bottom: 40px; display: flex; flex-direction: column; gap: 20px; }
+        /* СОБЫТИЯ */
+        .events-content { padding: 20px; overflow-y: auto; padding-bottom: 40px; display: flex; flex-direction: column; gap: 20px; flex: 1; min-height: 0; }
         .event-card { background-color: var(--bg-panel); border: 1px solid #3a1c28; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
         .event-banner { width: 100%; height: 160px; object-fit: cover; background-color: #222; border-bottom: 2px solid var(--accent-red); }
         .event-body { padding: 15px; }
         .event-date { display: inline-block; background-color: var(--accent-red); color: white; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
         .event-title { margin: 0 0 8px 0; font-size: 18px; color: var(--text-main); }
-                .event-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; margin: 0 0 15px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .event-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; margin: 0 0 15px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .event-card.expanded .event-desc { display: block; -webkit-line-clamp: unset; }
         .event-link { display: inline-flex; align-items: center; justify-content: center; background-color: #2a111b; color: var(--text-main); border: 1px solid var(--accent-red); padding: 10px; width: 100%; border-radius: 8px; font-size: 13px; font-weight: bold; text-decoration: none; box-sizing: border-box; }
         .event-link:active { background-color: var(--accent-red); }
-
     </style>
 </head>
 <body>
+
+    <!-- ТЁМНЫЙ ЭКРАН ЗАГРУЗКИ -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-title">Esperance</div>
+        <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+        <div class="splash-caption" id="splashCaption">Сверяем счета с Казной...</div>
+    </div>
+
+    <!-- БАННЕР ПРОСМОТРА ЧУЖОГО ПРОФИЛЯ -->
+    <div class="viewing-banner" id="viewingBanner">
+        <span class="viewing-banner-text" id="viewingBannerText">👁 Просмотр профиля</span>
+        <button class="viewing-banner-btn" onclick="returnToMyProfile()">🏠 Мой профиль</button>
+    </div>
 
     <!-- ШАПКА И ПРОФИЛЬ -->
     <div class="header">
@@ -165,16 +260,16 @@
 
     <div class="profile-info">
         <img src="https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg" class="avatar-img" alt="Avatar">
-        <h1 class="user-role">Загрузка...</h1>
-        <p class="user-username">@loading</p>
-        
+        <h1 class="user-role">...</h1>
+        <p class="user-username">@...</p>
+
         <div class="tags-container">
             <span class="tag status">Участник</span>
             <span class="tag title" style="display:none;"></span>
         </div>
-        
-        <p class="user-uid">UID: Загрузка</p>
-        <p class="user-quote">"Связь с сервером..."</p>
+
+        <p class="user-uid">UID: ...</p>
+        <p class="user-quote">"..."</p>
     </div>
 
     <!-- БРАК / УЗЫ -->
@@ -185,45 +280,42 @@
             <img src="https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg" class="m-avatar" id="marriageSpouseAvatar" alt="Spouse">
         </div>
         <div class="marriage-names">... & ...</div>
-        <div class="marriage-days">Загрузка...</div>
+        <div class="marriage-days"></div>
+    </div>
+
+    <!-- НАСЛЕДНИКИ (КРУТЯЩИЙСЯ БАРАБАН ДЕТЕЙ) -->
+    <div class="family-section" id="childrenSection" style="display:none;">
+        <div class="section-title">Наследники</div>
+        <div class="children-wheel" id="childrenWheel"></div>
+    </div>
+
+    <!-- ИНТРИЖКИ (ЛЮБОВНИКИ) -->
+    <div class="family-section" id="loversSection" style="display:none;">
+        <div class="section-title">Интрижки</div>
+        <div class="lovers-row" id="loversRow"></div>
     </div>
 
     <!-- ВИТРИНА КАРТ -->
     <div class="showcase-container">
         <div class="section-title showcase-title-center">Витрина</div>
         <div class="cards-stack" id="cardsStack">
-            <img src="https://images.unsplash.com/photo-1612036782180-6f0b6ce846ce?q=80&w=300&auto=format&fit=crop" class="card card-1" alt="Card">
-            <img src="https://images.unsplash.com/photo-1618331835717-801e976710b2?q=80&w=300&auto=format&fit=crop" class="card card-2" alt="Card">
-            <img src="https://images.unsplash.com/photo-1618331835717-801e976710b2?q=80&w=300&auto=format&fit=crop" class="card card-3" alt="Card">
-            <img src="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=300&auto=format&fit=crop" class="card card-4" alt="Card">
-            <img src="https://images.unsplash.com/photo-1605806616949-1e87b487cb2a?q=80&w=300&auto=format&fit=crop" class="card card-5" alt="Card">
+            <img src="https://placehold.co/240x360/15050b/3a1c28?text=Пусто" class="card card-1" alt="Card">
+            <img src="https://placehold.co/240x360/15050b/3a1c28?text=Пусто" class="card card-2" alt="Card">
+            <img src="https://placehold.co/240x360/15050b/3a1c28?text=Пусто" class="card card-3" alt="Card">
+            <img src="https://placehold.co/240x360/15050b/3a1c28?text=Пусто" class="card card-4" alt="Card">
+            <img src="https://placehold.co/240x360/15050b/3a1c28?text=Пусто" class="card card-5" alt="Card">
         </div>
     </div>
 
     <!-- ДОСТИЖЕНИЯ И ПОДАРКИ -->
     <div class="carousel-wrapper">
         <div class="section-title">Достижения</div>
-        <div class="carousel" id="achievementsCarousel">
-            <div class="achiev-card" onclick="tg.showAlert('Достижение: Вместе навсегда\n\nВыдано за 100 дней в браке.')"><div class="achiev-icon-wrapper"><img src="https://cdn-icons-png.flaticon.com/512/3176/3176294.png" class="achiev-img"></div><div class="achiev-name">Вместе<br>навсегда</div></div>
-            <div class="achiev-card" onclick="tg.showAlert('Достижение: Отец\n\nСоздатель Дома Очага.')"><div class="achiev-icon-wrapper"><img src="https://cdn-icons-png.flaticon.com/512/5499/5499011.png" class="achiev-img"></div><div class="achiev-name">Отец</div></div>
-            <div class="achiev-card locked" onclick="tg.showAlert('Это достижение пока заблокировано.')"><div class="achiev-icon-wrapper"><img src="https://cdn-icons-png.flaticon.com/512/179/179249.png" class="achiev-img"></div><div class="achiev-name">Богач</div></div>
-        </div>
+        <div class="carousel" id="achievementsCarousel"></div>
     </div>
 
     <div class="carousel-wrapper" id="giftsWrapper" style="margin-bottom: 40px;">
         <div class="section-title">Подарки</div>
-        <div class="carousel" id="giftsCarousel">
-            <div class="gift-card">
-                <img src="https://cdn-icons-png.flaticon.com/512/4213/4213958.png" class="gift-img">
-                <div class="gift-from">От: Фурина</div>
-                <div class="gift-msg">"Пусть суд всегда будет на твоей стороне!"</div>
-            </div>
-            <div class="gift-card">
-                <img src="https://cdn-icons-png.flaticon.com/512/1055/1055183.png" class="gift-img">
-                <div class="gift-from">От: Нёвиллет</div>
-                <div class="gift-msg">"В знак нашего делового сотрудничества."</div>
-            </div>
-        </div>
+        <div class="carousel" id="giftsCarousel"></div>
     </div>
 
     <!-- ШТОРКА МЕНЮ -->
@@ -231,16 +323,16 @@
     <div class="bottom-sheet" id="bottomMenu">
         <div class="sheet-drag-line"></div>
         <ul class="menu-list">
-            <li class="menu-item" onclick="openShop('Наград')"><span class="menu-icon">🛍️</span> Магазин наград</li>
-            <li class="menu-item" onclick="openShop('Подарков')"><span class="menu-icon">🎁</span> Магазин подарков</li>
-            <li class="menu-item" onclick="openShop('Пропуска')"><span class="menu-icon">🎨</span> Оформление профиля</li>
+            <li class="menu-item own-only" onclick="openShop('Наград')"><span class="menu-icon">🛍️</span> Магазин наград</li>
+            <li class="menu-item" onclick="openShop('Подарков')"><span class="menu-icon">🎁</span> <span id="giftMenuLabel">Магазин подарков</span></li>
+            <li class="menu-item own-only" onclick="openShop('Пропуска')"><span class="menu-icon">🎨</span> Оформление профиля</li>
             <li class="menu-item" onclick="openAchievements()"><span class="menu-icon">🏆</span> Достижения</li>
             <li class="menu-item" onclick="openEvents()"><span class="menu-icon">📅</span> События</li>
             <li class="menu-item" onclick="tg.openTelegramLink('https://t.me/espaf_bot/OneYear')"><span class="menu-icon">🃏</span> Коллекция карт</li>
-            <li class="menu-item" onclick="openNavigation()"><span class="menu-icon">🧭</span> Навигация</li>
-            <li class="menu-item" onclick="openSettings()"><span class="menu-icon">⚙️</span> Настройки</li>
-            <li class="menu-item" onclick="tg.openTelegramLink('https://t.me/espaf_bot/rests')"><span class="menu-icon">🍷</span> Оформить рест</li>
-            
+            <li class="menu-item" onclick="openMembers()"><span class="menu-icon">👥</span> Участники</li>
+            <li class="menu-item own-only" onclick="openNavigation()"><span class="menu-icon">🧭</span> Навигация</li>
+            <li class="menu-item own-only" onclick="openSettings()"><span class="menu-icon">⚙️</span> Настройки</li>
+            <li class="menu-item own-only" onclick="tg.openTelegramLink('https://t.me/espaf_bot/rests')"><span class="menu-icon">🍷</span> Оформить рест</li>
         </ul>
     </div>
 
@@ -253,14 +345,26 @@
             </div>
             <div class="modal-close" onclick="closeShop()">×</div>
         </div>
-                <div class="shop-tabs" id="shopTabs" style="display:none;">
+        <div class="shop-tabs" id="shopTabs" style="display:none;">
             <button class="shop-tab active" data-tab="Обложки" onclick="switchShopTab('Обложки')">Обложки</button>
             <button class="shop-tab" data-tab="Аватарки" onclick="switchShopTab('Аватарки')">Аватарки</button>
             <button class="shop-tab" data-tab="Темы" onclick="switchShopTab('Темы')">Темы</button>
             <button class="shop-tab" data-tab="Титулы" onclick="switchShopTab('Титулы')">Титулы</button>
-                </div>
-    
+        </div>
+
         <div class="shop-grid" id="shopGrid"></div>
+    </div>
+
+    <!-- УЧАСТНИКИ -->
+    <div class="fullscreen-modal" id="membersModal">
+        <div class="modal-header">
+            <div class="modal-title-wrapper"><h2>👥 Участники</h2></div>
+            <div class="modal-close" onclick="closeMembers()">×</div>
+        </div>
+        <div class="members-search-wrap">
+            <input type="text" class="members-search" id="membersSearchInput" placeholder="Поиск по роли или @username..." oninput="renderMembersList(this.value)">
+        </div>
+        <div class="members-list" id="membersList"></div>
     </div>
 
     <!-- ОКНО ОФОРМЛЕНИЯ ПОДАРКА -->
@@ -270,10 +374,6 @@
             <label>Кому дарим?</label>
             <select class="gift-select" id="giftRecipient">
                 <option value="">Выберите роль...</option>
-                <option value="Фурина">Фурина</option>
-                <option value="Нёвиллет">Нёвиллет</option>
-                <option value="Лини">Лини</option>
-                <option value="Навия">Навия</option>
             </select>
             <label>Пожелание (макс. 100 символов):</label>
             <textarea class="gift-textarea" id="giftMessage" maxlength="100" placeholder="Напишите пару теплых слов..."></textarea>
@@ -284,14 +384,13 @@
         </div>
     </div>
 
-    <!-- СОБЫТИЯ (НОВЫЙ ВИД) -->
+    <!-- СОБЫТИЯ -->
     <div class="fullscreen-modal" id="eventsModal">
         <div class="modal-header">
             <div class="modal-title-wrapper"><h2>📅 События</h2></div>
             <div class="modal-close" onclick="closeEvents()">×</div>
         </div>
         <div class="events-content" id="eventsList"></div>
-
     </div>
 
     <!-- НАВИГАЦИЯ -->
@@ -322,26 +421,22 @@
             <div class="settings-group">
                 <h3>Личные данные</h3>
                 <label class="settings-label">UID Genshin Impact</label>
-                <input type="number" class="settings-input" id="setUid" value="700000000">
+                <input type="number" class="settings-input" id="setUid" value="">
                 <label class="settings-label">Цитата / Статус</label>
-                <input type="text" class="settings-input" id="setQuote" value="Мы дети тени, мы танцуем в огне.">
+                <input type="text" class="settings-input" id="setQuote" value="">
             </div>
             <div class="settings-group">
                 <h3>Оформление (Из инвентаря)</h3>
                 <label class="settings-label">Аватарка профиля</label>
-                <select class="settings-select" id="setAvatar"><option value="default">Стандартная</option><option value="ava1">Арлекино (Официальная)</option></select>
+                <select class="settings-select" id="setAvatar"></select>
                 <label class="settings-label">Обложка профиля</label>
-                <select class="settings-select" id="setCover"><option value="default">Стандартная (Угольная ночь)</option></select>
+                <select class="settings-select" id="setCover"></select>
                 <label class="settings-label">Титул</label>
-                <select class="settings-select" id="setTitle"><option value="default">Нет титула</option><option value="title_1" selected>Отец Дома Очага</option></select>
+                <select class="settings-select" id="setTitle"></select>
                 <label class="settings-label">Цветовая тема профиля</label>
-                <select class="settings-select" id="setTheme" onchange="previewTheme(this.value)">
-                    <option value="#8b0000">Алая луна (Красный)</option>
-                    <option value="#4169E1">Гидро (Синий)</option>
-                    <option value="#4B0082">Бездна (Фиолетовый)</option>
-                </select>
+                <select class="settings-select" id="setTheme" onchange="previewTheme(this.value)"></select>
             </div>
-                        <div class="settings-group">
+            <div class="settings-group">
                 <h3>Витрина карт (Из коллекции)</h3>
                 <label class="settings-label">Слот 1 (Крайняя левая)</label>
                 <select class="settings-select" id="setCard1"></select>
@@ -353,130 +448,352 @@
                 <select class="settings-select" id="setCard4"></select>
                 <label class="settings-label">Слот 5 (Крайняя правая)</label>
                 <select class="settings-select" id="setCard5"></select>
-                        </div>
-            
+            </div>
+
             <button class="settings-save-btn" onclick="saveSettings()">Сохранить изменения</button>
         </div>
     </div>
 
-    <!-- SCRIPTS -->
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
-        tg.setBackgroundColor('#0a0a0c'); 
+        tg.setBackgroundColor('#0a0a0c');
 
         const tgUser = tg.initDataUnsafe?.user;
-        const userId = tgUser ? tgUser.id : 8045389299; 
+        const myUserId = tgUser ? String(tgUser.id) : '8045389299';
+
+        // Определяем, чей профиль открыт (свой или по ссылке startapp от бота ESPA)
+        const startParamRaw = (tg.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('startapp') || '').trim();
+        let activeTargetId = myUserId;
+        if (startParamRaw) {
+            const cleaned = startParamRaw.replace(/^profile_/i, '').trim();
+            if (/^\d+$/.test(cleaned)) {
+                activeTargetId = cleaned;
+            }
+        }
+
         const DEFAULT_AVATAR = 'https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg';
         const DEFAULT_COVER = 'https://i.postimg.cc/qRWsLPmL/373c414d8597a7676388137079bd3f0e.jpg';
-        
 
-        // =========================================
-        // СВЯЗЬ С БАЗОЙ
-        // =========================================
-                        
-                        const GAS_URL = 'https://script.google.com/macros/s/AKfycby5v0yNCbl4xvIIj2amnt84V7NdA6YPpWInxcaAaD823wmTkZGMLKGQI8UWReC5w78Q/exec'; // <-- НЕ ЗАБУДЬ ВСТАВИТЬ СВОЮ ССЫЛКУ
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycby5v0yNCbl4xvIIj2amnt84V7NdA6YPpWInxcaAaD823wmTkZGMLKGQI8UWReC5w78Q/exec';
+
+        // Анимация подписей на экране загрузки
+        const splashPhrases = [
+            'Сверяем счета с Казной...',
+            'Раскладываем карты на витрине...',
+            'Поднимаем архивы Дома Очага...',
+            'Проверяем узы и тайные связи...'
+        ];
+        let splashIdx = 0;
+        const splashTimer = setInterval(() => {
+            splashIdx = (splashIdx + 1) % splashPhrases.length;
+            const cap = document.getElementById('splashCaption');
+            if (cap) cap.innerText = splashPhrases[splashIdx];
+        }, 1200);
+
+        function showSplash(customText) {
+            const splash = document.getElementById('splashScreen');
+            const cap = document.getElementById('splashCaption');
+            if (customText && cap) cap.innerText = customText;
+            if (splash) splash.classList.remove('hidden');
+        }
+
+        function hideSplash() {
+            clearInterval(splashTimer);
+            const splash = document.getElementById('splashScreen');
+            if (splash) splash.classList.add('hidden');
+        }
 
         let currentProfile = {};
+        let myOwnBalance = null;
         let shopCatalog = {
-            'Наград': [], 'Обложки': [], 'Аватарки': [], 'Темы': [], 'Титулы': [],
-            'Подарков': [
-                { id: 'g1', name: 'Букет Сесилий', desc: 'Знак искренних и нежных чувств.', price: 2000, img: 'https://cdn-icons-png.flaticon.com/512/3069/3069172.png' }
-            ]
+            'Наград': [], 'Обложки': [], 'Аватарки': [], 'Темы': [], 'Титулы': [], 'Подарков': []
         };
         let userInventory = [];
-                let userOwnedCards = [];
+        let userOwnedCards = [];
         let userShowcase = ['', '', '', '', ''];
-                let userEvents = [];
+        let userEvents = [];
         let userNavigation = [];
         let userAchievements = [];
-        
+        let allMembersList = [];
 
-        fetch(GAS_URL + '?tgId=' + userId)
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    currentProfile = data;
-                    if (data.shop) {
-                        shopCatalog['Наград'] = data.shop['Наград'] || [];
-                        shopCatalog['Обложки'] = data.shop['Обложки'] || [];
-                        shopCatalog['Аватарки'] = data.shop['Аватарки'] || [];
-                        shopCatalog['Темы'] = data.shop['Темы'] || [];
-                        shopCatalog['Титулы'] = data.shop['Титулы'] || [];
-                        shopCatalog['Подарков'] = data.shop['Подарков'] || [];
-                        
-                    }
-                    userInventory = data.inventory || [];
-                                        userOwnedCards = data.ownedCards || [];
-                    userShowcase = data.showcase || ['', '', '', '', ''];
-                    renderShowcase();
-                                        userEvents = data.events || [];
-                    userNavigation = data.navigation || [];
-                    userAchievements = data.achievements || [];
-                    renderAchievementsCarousel();
-                    
+        function isViewingForeignProfile() {
+            return String(activeTargetId) !== String(myUserId);
+        }
 
-                    document.querySelector('.user-role').innerText = data.role;
-                    document.querySelector('.user-username').innerText = data.username;
-                    document.getElementById('userBalance').innerText = data.balance.toLocaleString();
-                    document.querySelector('.user-uid').innerText = `UID: ${data.uid} | В чате с ${data.joinDate || 'Неизвестно'}`;
-                    
+        function updateViewModeUI(profileData) {
+            const foreign = isViewingForeignProfile();
+            const banner = document.getElementById('viewingBanner');
+            const bannerText = document.getElementById('viewingBannerText');
+            const giftLabel = document.getElementById('giftMenuLabel');
 
-                    document.querySelector('.tag.status').innerText = data.chatStatus || 'Участник';
-                    document.querySelector('.user-quote').innerText = `"${data.quote}"`;
+            document.querySelectorAll('.own-only').forEach(el => {
+                el.style.display = foreign ? 'none' : 'flex';
+            });
 
-                    if (data.avatar && data.avatar !== 'default') {
-                        document.querySelector('.avatar-img').src = data.avatar;
-                        document.getElementById('marriageUserAvatar').src = data.avatar;
-                    }
-                    if (data.cover && data.cover !== 'default') {
-                        document.querySelector('.cover-img').src = data.cover;
-                    }
-                    if (data.theme) {
-                        document.documentElement.style.setProperty('--accent-red', data.theme);
-                    }
+            if (foreign) {
+                banner.style.display = 'flex';
+                bannerText.innerText = `👁 Просмотр: ${profileData.role || 'Участник'}`;
+                if (giftLabel) giftLabel.innerText = `Подарить для ${profileData.role || 'игрока'}`;
+            } else {
+                banner.style.display = 'none';
+                if (giftLabel) giftLabel.innerText = 'Магазин подарков';
+            }
+        }
 
-                    const titleTag = document.querySelector('.tag.title');
-                    if (data.title && data.title !== 'default' && data.title !== '') {
-                        titleTag.innerText = data.title;
-                        titleTag.style.display = 'inline-block';
-                    } else {
-                        titleTag.style.display = 'none';
-                    }
+        function loadProfile(targetId, splashMsg) {
+            activeTargetId = String(targetId);
+            showSplash(splashMsg);
 
-                    const marriageBlock = document.getElementById('marriageBlock');
-                    if (data.spouse) {
-                        document.querySelector('.marriage-names').innerText = `${data.role} & ${data.spouse}`;
-                        document.querySelector('.marriage-days').innerText = data.marriageDate ? `В браке с ${data.marriageDate}` : 'Узы вечности';
-                        const spouseAvaEl = document.getElementById('marriageSpouseAvatar');
-                        if (spouseAvaEl) {
-                            spouseAvaEl.src = (data.spouseAvatar && data.spouseAvatar !== 'default') ? data.spouseAvatar : DEFAULT_AVATAR;
+            fetch(GAS_URL + '?tgId=' + encodeURIComponent(activeTargetId))
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentProfile = data;
+                        if (!isViewingForeignProfile()) {
+                            myOwnBalance = Number(data.balance || 0);
                         }
-                        marriageBlock.style.display = 'flex';
+
+                        if (data.shop) {
+                            shopCatalog['Наград'] = data.shop['Наград'] || [];
+                            shopCatalog['Обложки'] = data.shop['Обложки'] || [];
+                            shopCatalog['Аватарки'] = data.shop['Аватарки'] || [];
+                            shopCatalog['Темы'] = data.shop['Темы'] || [];
+                            shopCatalog['Титулы'] = data.shop['Титулы'] || [];
+                            shopCatalog['Подарков'] = data.shop['Подарков'] || [];
+                        }
+                        userInventory = data.inventory || [];
+                        userOwnedCards = data.ownedCards || [];
+                        userShowcase = data.showcase || ['', '', '', '', ''];
+                        userEvents = data.events || [];
+                        userNavigation = data.navigation || [];
+                        userAchievements = data.achievements || [];
+                        allMembersList = data.members || [];
+
+                        updateViewModeUI(data);
+                        renderShowcase();
+                        renderAchievementsCarousel();
+                        renderChildrenWheel(data.children || []);
+                        renderLovers(data.lovers || []);
+
+                        document.querySelector('.user-role').innerText = data.role;
+                        document.querySelector('.user-username').innerText = data.username;
+
+                        const displayBalance = myOwnBalance !== null ? myOwnBalance : Number(data.balance || 0);
+                        document.getElementById('userBalance').innerText = displayBalance.toLocaleString();
+
+                        document.querySelector('.user-uid').innerText = `UID: ${data.uid} | В чате с ${data.joinDate || 'Неизвестно'}`;
+                        document.querySelector('.tag.status').innerText = data.chatStatus || 'Участник';
+                        document.querySelector('.user-quote').innerText = `"${data.quote}"`;
+
+                        const activeAvatar = (data.avatar && data.avatar !== 'default') ? data.avatar : DEFAULT_AVATAR;
+                        document.querySelector('.avatar-img').src = activeAvatar;
+                        document.getElementById('marriageUserAvatar').src = activeAvatar;
+
+                        if (data.cover && data.cover !== 'default') {
+                            document.querySelector('.cover-img').src = data.cover;
+                        } else {
+                            document.querySelector('.cover-img').src = DEFAULT_COVER;
+                        }
+
+                        document.documentElement.style.setProperty('--accent-red', data.theme || '#8b0000');
+
+                        const titleTag = document.querySelector('.tag.title');
+                        if (data.title && data.title !== 'default' && data.title !== '') {
+                            titleTag.innerText = data.title;
+                            titleTag.style.display = 'inline-block';
+                        } else {
+                            titleTag.style.display = 'none';
+                        }
+
+                        const marriageBlock = document.getElementById('marriageBlock');
+                        if (data.spouse) {
+                            document.querySelector('.marriage-names').innerText = `${data.role} & ${data.spouse}`;
+                            document.querySelector('.marriage-days').innerText = data.marriageDate ? `В браке с ${data.marriageDate}` : 'Узы вечности';
+                            const spouseAvaEl = document.getElementById('marriageSpouseAvatar');
+                            if (spouseAvaEl) {
+                                spouseAvaEl.src = (data.spouseAvatar && data.spouseAvatar !== 'default') ? data.spouseAvatar : DEFAULT_AVATAR;
+                            }
+                            marriageBlock.onclick = () => {
+                                if (data.spouseId) openUserProfileById(data.spouseId, `Открываем профиль: ${data.spouse}...`);
+                            };
+                            marriageBlock.style.display = 'flex';
+                        } else {
+                            marriageBlock.style.display = 'none';
+                        }
+
+                        if (!isViewingForeignProfile()) {
+                            document.getElementById('setUid').value = data.uid !== 'Не указан' ? data.uid : '';
+                            document.getElementById('setQuote').value = data.quote || '';
+                            populateSettingsSelects();
+                        }
+
+                        renderUserGifts(data.gifts || []);
+                        populateGiftRecipients(data.recipients || []);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
                     } else {
-                        marriageBlock.style.display = 'none';
+                        document.querySelector('.user-role').innerText = 'Ошибка';
+                        document.querySelector('.user-quote').innerText = data.error;
                     }
+                })
+                .catch(error => { console.log("Fetch Error", error); })
+                .finally(() => {
+                    hideSplash();
+                });
+        }
 
-                    // Заполняем Настройки из реального Инвентаря
-                    document.getElementById('setUid').value = data.uid !== 'Не указан' ? data.uid : '';
-                    document.getElementById('setQuote').value = data.quote || '';
-                    populateSettingsSelects();
-                    renderUserGifts(data.gifts || []);
-populateGiftRecipients(data.recipients || []);
-                    
-                } else {
-                    document.querySelector('.user-role').innerText = 'Ошибка';
-                    document.querySelector('.user-quote').innerText = data.error;
-                }
-            })
-            .catch(error => { console.log("Fetch Error", error); });
+        function openUserProfileById(targetId, splashMsg) {
+            if (!targetId) return;
+            closeMembers();
+            loadProfile(targetId, splashMsg || 'Загружаем профиль игрока...');
+        }
 
-        // ЗАПОЛНЕНИЕ ВЫПАДАЮЩИХ СПИСКОВ В НАСТРОЙКАХ ИЗ ИНВЕНТАРЯ
+        function returnToMyProfile() {
+            loadProfile(myUserId, 'Возвращаемся в ваш профиль...');
+        }
+
+        // Если зашли сразу в чужой профиль по startapp — тихо подтянем свой баланс в фоне для подарков
+        if (isViewingForeignProfile()) {
+            fetch(GAS_URL + '?tgId=' + encodeURIComponent(myUserId))
+                .then(r => r.json())
+                .then(me => {
+                    if (me && me.success) {
+                        myOwnBalance = Number(me.balance || 0);
+                        document.getElementById('userBalance').innerText = myOwnBalance.toLocaleString();
+                    }
+                })
+                .catch(() => {});
+        }
+
+        loadProfile(activeTargetId);
+
+        // КРУТЯЩИЙСЯ БАРАБАН НАСЛЕДНИКОВ (ДЕТИ)
+        function renderChildrenWheel(children) {
+            const section = document.getElementById('childrenSection');
+            const wheel = document.getElementById('childrenWheel');
+            wheel.innerHTML = '';
+
+            if (!children || !children.length) {
+                section.style.display = 'none';
+                return;
+            }
+
+            children.forEach((child, idx) => {
+                const item = document.createElement('div');
+                item.className = 'child-wheel-item' + (idx === 0 ? ' active-center' : '');
+                const ava = (child.avatar && child.avatar !== 'default') ? child.avatar : DEFAULT_AVATAR;
+                item.innerHTML = `
+                    <div class="child-avatar-ring"><img src="${ava}" alt="Child"></div>
+                    <div class="child-role-badge">${child.role}</div>
+                `;
+                item.onclick = () => openUserProfileById(child.tgId, `Открываем профиль: ${child.role}...`);
+                wheel.appendChild(item);
+            });
+
+            section.style.display = 'block';
+
+            const highlightCenter = () => {
+                const rect = wheel.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                let closest = null;
+                let minDist = Infinity;
+
+                wheel.querySelectorAll('.child-wheel-item').forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    const elCenter = r.left + r.width / 2;
+                    const dist = Math.abs(centerX - elCenter);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closest = el;
+                    }
+                });
+
+                wheel.querySelectorAll('.child-wheel-item').forEach(el => {
+                    el.classList.toggle('active-center', el === closest);
+                });
+            };
+
+            wheel.onscroll = highlightCenter;
+            setTimeout(highlightCenter, 60);
+        }
+
+        // БЛОК ИНТРИЖЕК (ЛЮБОВНИКИ С 💋)
+        function renderLovers(lovers) {
+            const section = document.getElementById('loversSection');
+            const row = document.getElementById('loversRow');
+            row.innerHTML = '';
+
+            if (!lovers || !lovers.length) {
+                section.style.display = 'none';
+                return;
+            }
+
+            lovers.forEach(lover => {
+                const card = document.createElement('div');
+                card.className = 'lover-card';
+                const ava = (lover.avatar && lover.avatar !== 'default') ? lover.avatar : DEFAULT_AVATAR;
+                card.innerHTML = `
+                    <div class="lover-avatar-wrap">
+                        <img src="${ava}" alt="Lover">
+                        <span class="lover-kiss">💋</span>
+                    </div>
+                    <div class="lover-name">${lover.role}</div>
+                `;
+                card.onclick = () => openUserProfileById(lover.tgId, `Открываем профиль: ${lover.role}...`);
+                row.appendChild(card);
+            });
+
+            section.style.display = 'block';
+        }
+
+        // УЧАСТНИКИ (СПИСОК И ПОИСК)
+        const membersModal = document.getElementById('membersModal');
+        function openMembers() {
+            toggleMenu();
+            const input = document.getElementById('membersSearchInput');
+            if (input) input.value = '';
+            renderMembersList('');
+            membersModal.classList.add('active');
+        }
+        function closeMembers() { membersModal.classList.remove('active'); }
+
+        function renderMembersList(query) {
+            const listEl = document.getElementById('membersList');
+            listEl.innerHTML = '';
+            const q = String(query || '').trim().toLowerCase();
+
+            const filtered = (allMembersList || [])
+                .filter(m => !q || m.role.toLowerCase().includes(q) || m.username.toLowerCase().includes(q))
+                .sort((a, b) => a.role.localeCompare(b.role));
+
+            if (!filtered.length) {
+                listEl.innerHTML = '<p style="text-align:center; color:#777;">Никого не найдено</p>';
+                return;
+            }
+
+            filtered.forEach(m => {
+                const row = document.createElement('div');
+                row.className = 'member-row';
+                const ava = (m.avatar && m.avatar !== 'default') ? m.avatar : DEFAULT_AVATAR;
+                const isMe = String(m.tgId) === String(myUserId);
+                row.innerHTML = `
+                    <img src="${ava}" alt="Avatar">
+                    <div class="member-row-info">
+                        <div class="member-row-role">${m.role} ${isMe ? '(Вы)' : ''}</div>
+                        <div class="member-row-user">${m.username}</div>
+                    </div>
+                    <div style="color:var(--accent-red); font-weight:bold;">➡️</div>
+                `;
+                row.onclick = () => openUserProfileById(m.tgId, `Открываем профиль: ${m.role}...`);
+                listEl.appendChild(row);
+            });
+        }
+
         function populateSettingsSelects() {
             const fillSelect = (selectId, type, defaultLabel, defaultVal, currentVal) => {
                 const select = document.getElementById(selectId);
                 select.innerHTML = `<option value="${defaultVal}">${defaultLabel}</option>`;
-                
+
                 const ownedIds = userInventory.filter(i => i.type === type).map(i => i.id);
                 let currentFound = (currentVal === defaultVal || !currentVal);
 
@@ -490,7 +807,6 @@ populateGiftRecipients(data.recipients || []);
                     }
                 });
 
-                // Если у игрока стоит эксклюзив (выданный админом вручную), сохраняем его в списке
                 if (!currentFound && currentVal) {
                     const opt = document.createElement('option');
                     opt.value = currentVal;
@@ -501,11 +817,10 @@ populateGiftRecipients(data.recipients || []);
             };
 
             fillSelect('setAvatar', 'Аватарки', 'Стандартная', 'default', currentProfile.avatar);
-            fillSelect('setCover', 'Обложки', 'Стандартная (Угольная ночь)', 'default', currentProfile.cover);
+            fillSelect('setCover', 'Обложки', 'Стандартная', 'default', currentProfile.cover);
             fillSelect('setTitle', 'Титулы', 'Нет титула', '', currentProfile.title);
             fillSelect('setTheme', 'Темы', 'Алая луна (Красный)', '#8b0000', currentProfile.theme);
-        
-                    // Заполняем 5 слотов Витрины открытыми картами
+
             for (let i = 1; i <= 5; i++) {
                 const sel = document.getElementById('setCard' + i);
                 if (!sel) continue;
@@ -530,9 +845,7 @@ populateGiftRecipients(data.recipients || []);
                 imgEl.src = (found && found.img) ? found.img : emptyImg;
             }
         }
-        
 
-        // ВЕЕР КАРТ И МЕНЮ
         const cardsStack = document.getElementById('cardsStack');
         cardsStack.addEventListener('click', () => { cardsStack.classList.toggle('fan-out'); });
 
@@ -600,9 +913,9 @@ populateGiftRecipients(data.recipients || []);
                     ${previewHtml}
                     <h3>${item.name}</h3>
                     <p>${item.desc || ''}</p>
-                    <button class="buy-btn ${isOwned ? 'owned' : ''}" ${isOwned ? 'disabled' : ''} 
+                    <button class="buy-btn ${isOwned ? 'owned' : ''}" ${isOwned ? 'disabled' : ''}
                         onclick="initiatePurchase('${category}', '${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.price})">
-                        ${isOwned ? 'Куплено ✅' : item.price.toLocaleString() + ' 💰'}
+                        ${isOwned ? 'Куплено ✅' : Number(item.price || 0).toLocaleString() + ' 💰'}
                     </button>
                 `;
                 shopGrid.appendChild(card);
@@ -613,41 +926,41 @@ populateGiftRecipients(data.recipients || []);
         // ПОКУПКА И ПОДАРКИ
         let currentGiftItem = null;
         function initiatePurchase(category, itemId, itemName, price) {
-                        if (category === 'Подарков') {
+            if (category === 'Подарков') {
                 const giftObj = (shopCatalog['Подарков'] || []).find(g => g.id === itemId);
                 currentGiftItem = { id: itemId, name: itemName, price: price, img: giftObj ? giftObj.img : '' };
-                document.getElementById('giftItemName').innerText = `Подарок: ${itemName} (${price.toLocaleString()} 💰)`;
-                document.getElementById('giftRecipient').value = '';
+                document.getElementById('giftItemName').innerText = `Подарок: ${itemName} (${Number(price || 0).toLocaleString()} 💰)`;
+                const recSelect = document.getElementById('giftRecipient');
+                recSelect.value = isViewingForeignProfile() ? String(activeTargetId) : '';
                 document.getElementById('giftMessage').value = '';
                 document.getElementById('giftModalOverlay').classList.add('active');
                 return;
-                        }
-            
+            }
 
-            tg.showConfirm(`Купить "${itemName}" за ${price.toLocaleString()} Моры?`, function(confirm) {
+            tg.showConfirm(`Купить "${itemName}" за ${Number(price || 0).toLocaleString()} Моры?`, function(confirm) {
                 if (!confirm) return;
 
                 fetch(GAS_URL, {
                     method: 'POST',
-                                        body: JSON.stringify({
+                    body: JSON.stringify({
                         action: 'buyItem',
-                        tgId: userId,
+                        tgId: myUserId,
                         itemType: category,
                         itemId: itemId,
                         itemName: itemName,
                         price: price
                     })
-                    
                 })
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
-                        currentProfile.balance = res.newBalance;
-                        document.getElementById('userBalance').innerText = res.newBalance.toLocaleString();
+                        myOwnBalance = Number(res.newBalance || 0);
+                        currentProfile.balance = myOwnBalance;
+                        document.getElementById('userBalance').innerText = myOwnBalance.toLocaleString();
                         userInventory.push({ type: category, id: itemId });
                         populateSettingsSelects();
                         renderShopGrid(activeShopCategory);
-                        tg.showAlert(`Покупка успешна! Остаток: ${res.newBalance.toLocaleString()} Моры.`);
+                        tg.showAlert(`Покупка успешна! Остаток: ${myOwnBalance.toLocaleString()} Моры.`);
                     } else {
                         tg.showAlert('Ошибка: ' + res.error);
                     }
@@ -657,14 +970,15 @@ populateGiftRecipients(data.recipients || []);
         }
 
         function closeGiftModal() { document.getElementById('giftModalOverlay').classList.remove('active'); currentGiftItem = null; }
-                function renderUserGifts(gifts) {
+
+        function renderUserGifts(gifts) {
             const carousel = document.getElementById('giftsCarousel');
             carousel.innerHTML = '';
             if (!gifts.length) {
                 carousel.innerHTML = '<p style="color:#666; font-size:13px; padding:10px 0;">Подарков пока нет</p>';
                 return;
             }
-            gifts.reverse().forEach(g => {
+            gifts.slice().reverse().forEach(g => {
                 const card = document.createElement('div');
                 card.className = 'gift-card';
                 card.onclick = () => tg.showAlert(`🎁 Подарок от: ${g.from}\n\n${g.msg ? '«' + g.msg + '»' : 'Без пожелания'}`);
@@ -680,7 +994,11 @@ populateGiftRecipients(data.recipients || []);
         function populateGiftRecipients(list) {
             const select = document.getElementById('giftRecipient');
             select.innerHTML = '<option value="">Выберите роль...</option>';
-            list.sort((a, b) => a.role.localeCompare(b.role)).forEach(u => {
+            const baseList = (allMembersList && allMembersList.length)
+                ? allMembersList.filter(m => String(m.tgId) !== String(myUserId))
+                : list;
+
+            baseList.slice().sort((a, b) => a.role.localeCompare(b.role)).forEach(u => {
                 const opt = document.createElement('option');
                 opt.value = u.tgId;
                 opt.dataset.role = u.role;
@@ -696,14 +1014,14 @@ populateGiftRecipients(data.recipients || []);
             const recipientRole = select.options[select.selectedIndex].dataset.role;
             const message = document.getElementById('giftMessage').value.trim();
 
-            tg.showConfirm(`Отправить «${currentGiftItem.name}» для ${recipientRole} за ${currentGiftItem.price.toLocaleString()} Моры?`, function(confirm) {
+            tg.showConfirm(`Отправить «${currentGiftItem.name}» для ${recipientRole} за ${Number(currentGiftItem.price || 0).toLocaleString()} Моры?`, function(confirm) {
                 if (!confirm) return;
 
                 fetch(GAS_URL, {
                     method: 'POST',
                     body: JSON.stringify({
                         action: 'sendGift',
-                        tgId: userId,
+                        tgId: myUserId,
                         recipientId: recipientId,
                         recipientRole: recipientRole,
                         giftName: currentGiftItem.name,
@@ -715,11 +1033,14 @@ populateGiftRecipients(data.recipients || []);
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
-                        currentProfile.balance = res.newBalance;
-                        document.getElementById('userBalance').innerText = res.newBalance.toLocaleString();
+                        myOwnBalance = Number(res.newBalance || 0);
+                        document.getElementById('userBalance').innerText = myOwnBalance.toLocaleString();
                         closeGiftModal();
                         closeShop();
-                        tg.showAlert(`Подарок отправлен! Остаток: ${res.newBalance.toLocaleString()} Моры.`);
+                        if (String(recipientId) === String(activeTargetId)) {
+                            loadProfile(activeTargetId, 'Обновляем витрину подарков...');
+                        }
+                        tg.showAlert(`Подарок отправлен! Остаток: ${myOwnBalance.toLocaleString()} Моры.`);
                     } else {
                         tg.showAlert('Ошибка: ' + String(res.error).slice(0, 200));
                     }
@@ -727,7 +1048,7 @@ populateGiftRecipients(data.recipients || []);
                 .catch(err => tg.showAlert('Ошибка сети: ' + err.message));
             });
         }
-        
+
         // СОБЫТИЯ, НАВИГАЦИЯ, ДОСТИЖЕНИЯ
         const eventsModal = document.getElementById('eventsModal');
         const eventsList = document.getElementById('eventsList');
@@ -822,25 +1143,24 @@ populateGiftRecipients(data.recipients || []);
         const achievCarousel = document.getElementById('achievementsCarousel');
 
         function renderAchievementsCarousel() {
-    if (!achievCarousel) return;
-    achievCarousel.innerHTML = '';
-    const unlockedOnly = (userAchievements || []).filter(ach => !ach.locked);
-    if (!unlockedOnly.length) {
-        achievCarousel.innerHTML = '<p style="color:#666; font-size:13px; padding:10px 0;">Полученных достижений пока нет</p>';
-        return;
-    }
-    unlockedOnly.forEach(ach => {
-        const card = document.createElement('div');
-        card.className = 'achiev-card';
-        card.onclick = () => tg.showAlert(`✅ ПОЛУЧЕНО\n\n${ach.name}\n\n${ach.desc}`);
-        card.innerHTML = `
-            <div class="achiev-icon-wrapper"><img src="${ach.img}" class="achiev-img" alt="Icon"></div>
-            <div class="achiev-name">${ach.name}</div>
-        `;
-        achievCarousel.appendChild(card);
-    });
-}
-
+            if (!achievCarousel) return;
+            achievCarousel.innerHTML = '';
+            const unlockedOnly = (userAchievements || []).filter(ach => !ach.locked);
+            if (!unlockedOnly.length) {
+                achievCarousel.innerHTML = '<p style="color:#666; font-size:13px; padding:10px 0;">Полученных достижений пока нет</p>';
+                return;
+            }
+            unlockedOnly.forEach(ach => {
+                const card = document.createElement('div');
+                card.className = 'achiev-card';
+                card.onclick = () => tg.showAlert(`✅ ПОЛУЧЕНО\n\n${ach.name}\n\n${ach.desc}`);
+                card.innerHTML = `
+                    <div class="achiev-icon-wrapper"><img src="${ach.img}" class="achiev-img" alt="Icon"></div>
+                    <div class="achiev-name">${ach.name}</div>
+                `;
+                achievCarousel.appendChild(card);
+            });
+        }
 
         function openAchievements() {
             toggleMenu();
@@ -862,8 +1182,7 @@ populateGiftRecipients(data.recipients || []);
             achievModal.classList.add('active');
         }
         function closeAchievements() { achievModal.classList.remove('active'); }
-        
-        
+
         // НАСТРОЙКИ
         const settingsModal = document.getElementById('settingsModal');
         function openSettings() { toggleMenu(); settingsModal.classList.add('active'); }
@@ -889,7 +1208,7 @@ populateGiftRecipients(data.recipients || []);
                     method: 'POST',
                     body: JSON.stringify({
                         action: 'saveSettings',
-                        tgId: userId,
+                        tgId: myUserId,
                         uid: newUid, quote: newQuote,
                         avatar: newAvatar, cover: newCover,
                         title: newTitle, theme: newTheme,
@@ -905,13 +1224,13 @@ populateGiftRecipients(data.recipients || []);
                         document.querySelector('.user-quote').innerText = `"${newQuote}"`;
                         previewTheme(newTheme);
 
-                        if (newAvatar !== 'default') {
-                            document.querySelector('.avatar-img').src = newAvatar;
-                            document.getElementById('marriageUserAvatar').src = newAvatar;
-                        }
-                        if (newCover !== 'default') {
-                            document.querySelector('.cover-img').src = newCover;
-                        }
+                        const updatedAva = (newAvatar && newAvatar !== 'default') ? newAvatar : DEFAULT_AVATAR;
+                        document.querySelector('.avatar-img').src = updatedAva;
+                        document.getElementById('marriageUserAvatar').src = updatedAva;
+
+                        const updatedCover = (newCover && newCover !== 'default') ? newCover : DEFAULT_COVER;
+                        document.querySelector('.cover-img').src = updatedCover;
+
                         const titleTag = document.querySelector('.tag.title');
                         if (newTitle) {
                             titleTag.innerText = newTitle;
@@ -919,9 +1238,10 @@ populateGiftRecipients(data.recipients || []);
                         } else {
                             titleTag.style.display = 'none';
                         }
+
                         userShowcase = newShowcase;
                         renderShowcase();
-                        
+
                         closeSettings();
                         tg.showAlert('Настройки сохранены!');
                     } else {
@@ -934,7 +1254,7 @@ populateGiftRecipients(data.recipients || []);
                     saveBtn.disabled = false;
                 });
             });
-                       }
-         </script>                                                                                                         
+        }
+    </script>
 </body>
 </html>
