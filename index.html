@@ -159,12 +159,12 @@
 
     <!-- ШАПКА И ПРОФИЛЬ -->
     <div class="header">
-        <img src="https://images.unsplash.com/photo-1505672678657-cc70370f5e60?q=80&w=1000&auto=format&fit=crop" class="cover-img" alt="Cover">
+        <img src="https://i.postimg.cc/qRWsLPmL/373c414d8597a7676388137079bd3f0e.jpg" class="cover-img" alt="Cover">
         <div class="menu-btn" id="menuBtn">⋮</div>
     </div>
 
     <div class="profile-info">
-        <img src="https://images.unsplash.com/photo-1542740348-39501cd6e2b4?q=80&w=200&auto=format&fit=crop" class="avatar-img" alt="Avatar">
+        <img src="https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg" class="avatar-img" alt="Avatar">
         <h1 class="user-role">Загрузка...</h1>
         <p class="user-username">@loading</p>
         
@@ -180,9 +180,9 @@
     <!-- БРАК / УЗЫ -->
     <div class="marriage-container" id="marriageBlock" style="display:none;">
         <div class="marriage-avatars">
-            <img src="https://images.unsplash.com/photo-1542740348-39501cd6e2b4?q=80&w=200&auto=format&fit=crop" class="m-avatar" id="marriageUserAvatar" alt="User">
+            <img src="https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg" class="m-avatar" id="marriageUserAvatar" alt="User">
             <div class="m-heart">❤️</div>
-            <img src="https://cdn-icons-png.flaticon.com/512/4140/4140037.png" class="m-avatar" alt="Spouse" style="background:#222;">
+            <img src="https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg" class="m-avatar" id="marriageSpouseAvatar" alt="Spouse">
         </div>
         <div class="marriage-names">... & ...</div>
         <div class="marriage-days">Загрузка...</div>
@@ -417,6 +417,8 @@
                     document.querySelector('.user-role').innerText = data.role;
                     document.querySelector('.user-username').innerText = data.username;
                     document.getElementById('userBalance').innerText = data.balance.toLocaleString();
+                    document.querySelector('.user-uid').innerText = `UID: ${data.uid} | В чате с ${data.joinDate || 'Неизвестно'}`;
+                    
 
                     let formattedJoinDate = data.joinDate;
                     if (formattedJoinDate) {
@@ -454,7 +456,14 @@
                             const d = new Date(formattedDate);
                             if (!isNaN(d)) formattedDate = d.toLocaleDateString('ru-RU');
                         }
-                        document.querySelector('.marriage-days').innerText = formattedDate ? `В браке с ${formattedDate}` : 'Узы вечности';
+                        const spouseAvaEl = document.getElementById('marriageSpouseAvatar');
+if (spouseAvaEl) {
+    spouseAvaEl.src = (data.spouseAvatar && data.spouseAvatar !== 'default')
+        ? data.spouseAvatar
+        : 'https://i.postimg.cc/3NwBSj7d/c25b71b62c776e7ca12bfe6f5eebb310.jpg';
+}
+document.querySelector('.marriage-days').innerText = data.marriageDate ? `В браке с ${data.marriageDate}` : 'Узы вечности';
+                        
                         marriageBlock.style.display = 'flex';
                     } else {
                         marriageBlock.style.display = 'none';
@@ -825,24 +834,25 @@ populateGiftRecipients(data.recipients || []);
         const achievCarousel = document.getElementById('achievementsCarousel');
 
         function renderAchievementsCarousel() {
-            if (!achievCarousel) return;
-            achievCarousel.innerHTML = '';
-            if (!userAchievements.length) {
-                achievCarousel.innerHTML = '<p style="color:#666; font-size:13px; padding:10px 0;">Достижений пока нет</p>';
-                return;
-            }
-            userAchievements.forEach(ach => {
-                const card = document.createElement('div');
-                card.className = `achiev-card ${ach.locked ? 'locked' : ''}`;
-                const statusText = ach.locked ? '🔒 ЗАБЛОКИРОВАНО' : '✅ ПОЛУЧЕНО';
-                card.onclick = () => tg.showAlert(`${statusText}\n\n${ach.name}\n\n${ach.desc}`);
-                card.innerHTML = `
-                    <div class="achiev-icon-wrapper"><img src="${ach.img}" class="achiev-img" alt="Icon"></div>
-                    <div class="achiev-name">${ach.name}</div>
-                `;
-                achievCarousel.appendChild(card);
-            });
-        }
+    if (!achievCarousel) return;
+    achievCarousel.innerHTML = '';
+    const unlockedOnly = (userAchievements || []).filter(ach => !ach.locked);
+    if (!unlockedOnly.length) {
+        achievCarousel.innerHTML = '<p style="color:#666; font-size:13px; padding:10px 0;">Полученных достижений пока нет</p>';
+        return;
+    }
+    unlockedOnly.forEach(ach => {
+        const card = document.createElement('div');
+        card.className = 'achiev-card';
+        card.onclick = () => tg.showAlert(`✅ ПОЛУЧЕНО\n\n${ach.name}\n\n${ach.desc}`);
+        card.innerHTML = `
+            <div class="achiev-icon-wrapper"><img src="${ach.img}" class="achiev-img" alt="Icon"></div>
+            <div class="achiev-name">${ach.name}</div>
+        `;
+        achievCarousel.appendChild(card);
+    });
+}
+
 
         function openAchievements() {
             toggleMenu();
