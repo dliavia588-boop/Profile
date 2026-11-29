@@ -236,10 +236,11 @@
             <li class="menu-item" onclick="openShop('Пропуска')"><span class="menu-icon">🎨</span> Оформление профиля</li>
             <li class="menu-item" onclick="openAchievements()"><span class="menu-icon">🏆</span> Достижения</li>
             <li class="menu-item" onclick="openEvents()"><span class="menu-icon">📅</span> События</li>
-            <li class="menu-item" onclick="tg.openLink('https://dliavia588-boop.github.io/Cardbot/')"><span class="menu-icon">🃏</span> Коллекция карт</li>
+            <li class="menu-item" onclick="tg.openTelegramLink('https://t.me/espaf_bot/OneYear')"><span class="menu-icon">🃏</span> Коллекция карт</li>
             <li class="menu-item" onclick="openNavigation()"><span class="menu-icon">🧭</span> Навигация</li>
             <li class="menu-item" onclick="openSettings()"><span class="menu-icon">⚙️</span> Настройки</li>
-            <li class="menu-item" onclick="tg.openLink('https://dliavia588-boop.github.io/esperance-rests/')"><span class="menu-icon">🍷</span> Оформить рест</li>
+            <li class="menu-item" onclick="tg.openTelegramLink('https://t.me/espaf_bot/rests')"><span class="menu-icon">🍷</span> Оформить рест</li>
+            
         </ul>
     </div>
 
@@ -289,30 +290,7 @@
             <div class="modal-title-wrapper"><h2>📅 События</h2></div>
             <div class="modal-close" onclick="closeEvents()">×</div>
         </div>
-        <div class="events-content">
-            
-                        <div class="event-card">
-                <img src="https://placehold.co/600x300/15050b/8b0000?text=Зимняя+ярмарка" class="event-banner">
-                <div class="event-body">
-                    <div class="event-date">❄️ 21 Ноя — 05 Дек</div>
-                    <h3 class="event-title">Зимняя ярмарка Эсперанса</h3>
-                    <!-- Сюда можешь писать текст любой длины -->
-                    <p class="event-desc">Грядет великое похолодание! Готовьте свои запасы, участвуйте в мини-играх и получайте редкие аватарки в нашем новом ивенте. Здесь можно добавить расписание игр, правила получения карточек и много чего еще. Весь этот текст будет аккуратно спрятан до нажатия кнопки!</p>
-                    
-                    <a href="#" class="event-link" onclick="toggleEventText(this); return false;">Читать подробности ➡️</a>
-                </div>
-                        </div>
-            
-
-            <div class="event-card">
-                <img src="https://placehold.co/600x300/15050b/8b0000?text=Обновление+магазина" class="event-banner">
-                <div class="event-body">
-                    <div class="event-date">🛍️ 01 Дек — 15 Дек</div>
-                    <h3 class="event-title">Обновление магазина</h3>
-                    <p class="event-desc">В лавку добавлены новые цветовые темы и уникальные зелья алхимии. Заглядывайте к торговцу!</p>
-                    <a href="#" class="event-link" onclick="closeEvents(); openShop('Пропуска'); return false;">Перейти в магазин ➡️</a>
-                </div>
-            </div>
+        <div class="events-content" id="eventsList"></div>
 
         </div>
     </div>
@@ -407,6 +385,9 @@
         let userInventory = [];
                 let userOwnedCards = [];
         let userShowcase = ['', '', '', '', ''];
+                let userEvents = [];
+        let userNavigation = [];
+        let userAchievements = [];
         
 
         fetch(GAS_URL + '?tgId=' + userId)
@@ -427,6 +408,10 @@
                                         userOwnedCards = data.ownedCards || [];
                     userShowcase = data.showcase || ['', '', '', '', ''];
                     renderShowcase();
+                                        userEvents = data.events || [];
+                    userNavigation = data.navigation || [];
+                    userAchievements = data.achievements || [];
+                    renderAchievementsCarousel();
                     
 
                     document.querySelector('.user-role').innerText = data.role;
@@ -746,10 +731,50 @@ populateGiftRecipients(data.recipients || []);
             });
         }
         
-
         // СОБЫТИЯ, НАВИГАЦИЯ, ДОСТИЖЕНИЯ
         const eventsModal = document.getElementById('eventsModal');
-        function openEvents() { toggleMenu(); eventsModal.classList.add('active'); }
+        const eventsList = document.getElementById('eventsList');
+
+        function renderEvents() {
+            eventsList.innerHTML = '';
+            if (!userEvents.length) {
+                eventsList.innerHTML = '<p style="text-align:center; color:#777;">Пока нет активных событий</p>';
+                return;
+            }
+            userEvents.forEach(ev => {
+                const card = document.createElement('div');
+                card.className = 'event-card';
+
+                let actionHtml = '';
+                if (ev.linkUrl) {
+                    const btnLabel = ev.linkText || 'Открыть ➡️';
+                    const isTgLink = ev.linkUrl.includes('t.me/');
+                    const clickHandler = isTgLink
+                        ? `tg.openTelegramLink('${ev.linkUrl.replace(/'/g, "\\'")}'); return false;`
+                        : `tg.openLink('${ev.linkUrl.replace(/'/g, "\\'")}'); return false;`;
+                    actionHtml = `<a href="#" class="event-link" onclick="${clickHandler}">${btnLabel}</a>`;
+                } else if (ev.desc && ev.desc.length > 90) {
+                    actionHtml = `<a href="#" class="event-link" onclick="toggleEventText(this); return false;">${ev.linkText || 'Читать подробности ➡️'}</a>`;
+                }
+
+                card.innerHTML = `
+                    <img src="${ev.banner}" class="event-banner" alt="Banner">
+                    <div class="event-body">
+                        <div class="event-date">${ev.date}</div>
+                        <h3 class="event-title">${ev.title}</h3>
+                        <p class="event-desc">${ev.desc}</p>
+                        ${actionHtml}
+                    </div>
+                `;
+                eventsList.appendChild(card);
+            });
+        }
+
+        function openEvents() {
+            toggleMenu();
+            renderEvents();
+            eventsModal.classList.add('active');
+        }
         function closeEvents() { eventsModal.classList.remove('active'); }
         function toggleEventText(btn) {
             const card = btn.closest('.event-card');
@@ -759,17 +784,36 @@ populateGiftRecipients(data.recipients || []);
 
         const navModal = document.getElementById('navModal');
         const navList = document.getElementById('navList');
-        const mockChatsData = [
-            { id: 'tavern', name: 'Таверна «Хвост Кошки»', desc: 'Свободное РП, ламповое общение и игры.', link: 'https://t.me/telegram', isLocked: false },
-            { id: 'mafia', name: 'Подпольная арена', desc: 'Бои без правил и ставки (18+).', link: 'https://t.me/telegram', isLocked: true }
-        ];
+
         function openNavigation() {
-            toggleMenu(); navList.innerHTML = '';
-            mockChatsData.forEach(chat => {
+            toggleMenu();
+            navList.innerHTML = '';
+            if (!userNavigation.length) {
+                navList.innerHTML = '<p style="text-align:center; color:#777;">Список чатов пока пуст</p>';
+                navModal.classList.add('active');
+                return;
+            }
+            userNavigation.forEach(chat => {
                 const btn = document.createElement('div');
                 btn.className = `chat-btn ${chat.isLocked ? 'locked' : ''}`;
-                btn.innerHTML = `<div class="chat-info"><h3 class="chat-name">${chat.name}</h3><p class="chat-desc">${chat.desc}</p></div><div class="chat-icon">${chat.isLocked ? '🔒' : '➡️'}</div>`;
-                btn.onclick = () => { if (chat.isLocked) tg.showAlert('Доступ закрыт.'); else tg.openTelegramLink(chat.link); };
+                const subDesc = chat.isLocked && chat.daysLeft > 0
+                    ? `${chat.desc} (${chat.lockReason})`
+                    : chat.desc;
+                btn.innerHTML = `
+                    <div class="chat-info">
+                        <h3 class="chat-name">${chat.name}</h3>
+                        <p class="chat-desc">${subDesc}</p>
+                    </div>
+                    <div class="chat-icon">${chat.isLocked ? '🔒' : '➡️'}</div>
+                `;
+                btn.onclick = () => {
+                    if (chat.isLocked) {
+                        tg.showAlert(chat.lockReason);
+                    } else if (chat.link) {
+                        if (chat.link.includes('t.me/')) tg.openTelegramLink(chat.link);
+                        else tg.openLink(chat.link);
+                    }
+                };
                 navList.appendChild(btn);
             });
             navModal.classList.add('active');
@@ -778,24 +822,50 @@ populateGiftRecipients(data.recipients || []);
 
         const achievModal = document.getElementById('achievementsModal');
         const achievFullGrid = document.getElementById('achievFullGrid');
-        const mockAllAchievements = [
-            { id: 'ach1', name: 'Вместе навсегда', desc: 'Провести 100 дней в браке.', img: 'https://cdn-icons-png.flaticon.com/512/3176/3176294.png', locked: false },
-            { id: 'ach2', name: 'Отец', desc: 'Создатель Дома Очага.', img: 'https://cdn-icons-png.flaticon.com/512/5499/5499011.png', locked: false },
-            { id: 'ach3', name: 'Богач', desc: 'Накопить 100,000 Моры.', img: 'https://cdn-icons-png.flaticon.com/512/179/179249.png', locked: true }
-        ];
+        const achievCarousel = document.getElementById('achievementsCarousel');
+
+        function renderAchievementsCarousel() {
+            if (!achievCarousel) return;
+            achievCarousel.innerHTML = '';
+            if (!userAchievements.length) {
+                achievCarousel.innerHTML = '<p style="color:#666; font-size:13px; padding:10px 0;">Достижений пока нет</p>';
+                return;
+            }
+            userAchievements.forEach(ach => {
+                const card = document.createElement('div');
+                card.className = `achiev-card ${ach.locked ? 'locked' : ''}`;
+                const statusText = ach.locked ? '🔒 ЗАБЛОКИРОВАНО' : '✅ ПОЛУЧЕНО';
+                card.onclick = () => tg.showAlert(`${statusText}\n\n${ach.name}\n\n${ach.desc}`);
+                card.innerHTML = `
+                    <div class="achiev-icon-wrapper"><img src="${ach.img}" class="achiev-img" alt="Icon"></div>
+                    <div class="achiev-name">${ach.name}</div>
+                `;
+                achievCarousel.appendChild(card);
+            });
+        }
+
         function openAchievements() {
-            toggleMenu(); achievFullGrid.innerHTML = '';
-            mockAllAchievements.forEach(ach => {
+            toggleMenu();
+            achievFullGrid.innerHTML = '';
+            if (!userAchievements.length) {
+                achievFullGrid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#777;">Достижений пока нет</p>';
+                achievModal.classList.add('active');
+                return;
+            }
+            userAchievements.forEach(ach => {
                 const item = document.createElement('div');
                 item.className = `achiev-grid-item ${ach.locked ? 'locked' : ''}`;
                 item.innerHTML = `<div class="icon-wrapper"><img src="${ach.img}" alt="Icon"></div><h3>${ach.name}</h3>`;
-                item.onclick = () => { tg.showAlert(`${ach.locked ? '🔒 ЗАБЛОКИРОВАНО' : '✅ ПОЛУЧЕНО'}\n\n${ach.name}\n\n${ach.desc}`); };
+                item.onclick = () => {
+                    tg.showAlert(`${ach.locked ? '🔒 ЗАБЛОКИРОВАНО' : '✅ ПОЛУЧЕНО'}\n\n${ach.name}\n\n${ach.desc}`);
+                };
                 achievFullGrid.appendChild(item);
             });
             achievModal.classList.add('active');
         }
         function closeAchievements() { achievModal.classList.remove('active'); }
-
+        
+        
         // НАСТРОЙКИ
         const settingsModal = document.getElementById('settingsModal');
         function openSettings() { toggleMenu(); settingsModal.classList.add('active'); }
